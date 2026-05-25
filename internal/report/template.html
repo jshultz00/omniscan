@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmniScan Report — {{.Target}}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f1117;color:#e2e8f0;line-height:1.6}
+a{color:#60a5fa}
+header{position:sticky;top:0;z-index:100;background:#1e2130;border-bottom:1px solid #2d3748;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:1.1rem;font-weight:700;color:#f8fafc}
+.meta{font-size:.8rem;color:#94a3b8}
+.pills{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:9999px;font-size:.75rem;font-weight:600}
+.pill-vuln{background:#7f1d1d;color:#fca5a5}
+.pill-review{background:#78350f;color:#fcd34d}
+.pill-clean{background:#14532d;color:#86efac}
+.pill-manual{background:#1e3a5f;color:#93c5fd}
+main{max-width:1100px;margin:0 auto;padding:24px}
+.card{background:#1a1f2e;border:1px solid #2d3748;border-radius:8px;margin-bottom:16px;overflow:hidden}
+.card-header{padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;user-select:none}
+.card-header:hover{background:#1f2640}
+.cwe-id{font-weight:700;font-size:.95rem;white-space:nowrap}
+.cwe-name{font-weight:600;color:#f1f5f9}
+.owasp{font-size:.75rem;color:#94a3b8;margin-left:auto}
+.badge{display:inline-block;padding:2px 10px;border-radius:4px;font-size:.72rem;font-weight:700;letter-spacing:.05em;white-space:nowrap}
+.badge-VULNERABLE{background:#7f1d1d;color:#fca5a5;border:1px solid #991b1b}
+.badge-NOT_DETECTED{background:#14532d;color:#86efac;border:1px solid #166534}
+.badge-NEEDS_REVIEW{background:#78350f;color:#fcd34d;border:1px solid #92400e}
+.badge-MANUAL{background:#1e3a5f;color:#93c5fd;border:1px solid #1e40af}
+.sev{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:4px}
+.sev-Critical{background:#450a0a;color:#f87171}
+.sev-High{background:#431407;color:#fb923c}
+.sev-Medium{background:#422006;color:#fbbf24}
+.sev-Low{background:#1c3a5c;color:#7dd3fc}
+.sev-Informational{background:#1e293b;color:#94a3b8}
+.card-body{padding:16px 20px;border-top:1px solid #2d3748}
+.section-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#64748b;margin-bottom:4px}
+.section-text{font-size:.9rem;color:#cbd5e1;margin-bottom:14px}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:.8rem;color:#60a5fa;padding:4px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▶ "}
+details[open] summary::before{content:"▼ "}
+.evidence-block{margin-top:8px;background:#0f1117;border:1px solid #2d3748;border-radius:4px;overflow:auto}
+.evidence-label{font-size:.72rem;font-weight:600;color:#94a3b8;padding:6px 10px;border-bottom:1px solid #2d3748;background:#161b27}
+pre{font-size:.75rem;padding:10px;white-space:pre-wrap;word-break:break-all;color:#a5b4fc;margin:0}
+.note{font-size:.8rem;color:#94a3b8;padding:6px 10px;font-style:italic}
+.checklist{font-size:.85rem;color:#cbd5e1;white-space:pre-wrap;background:#0f1117;border:1px solid #2d3748;border-radius:4px;padding:12px;margin-top:8px}
+footer{text-align:center;padding:32px;font-size:.75rem;color:#475569;border-top:1px solid #1e293b;margin-top:24px}
+.summary-section{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;padding:14px 20px;background:#1a1f2e;border:1px solid #2d3748;border-radius:8px;align-items:center}
+.summary-section h2{font-size:.85rem;color:#64748b;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OmniScan Report</h1>
+    <div class="meta">{{.Target}} &nbsp;·&nbsp; {{.Timestamp}}</div>
+  </div>
+  <div class="pills">
+    <span class="pill pill-vuln">{{.Summary.Vulnerable}} Vulnerable</span>
+    <span class="pill pill-review">{{.Summary.NeedsReview}} Needs Review</span>
+    <span class="pill pill-clean">{{.Summary.NotDetected}} Not Detected</span>
+    <span class="pill pill-manual">{{.Summary.Manual}} Manual</span>
+  </div>
+</header>
+<main>
+{{range .Results}}
+<div class="card">
+  <div class="card-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+    <span class="cwe-id"><a href="https://cwe.mitre.org/data/definitions/{{.CWENum}}.html" target="_blank" onclick="event.stopPropagation()">{{.CWEID}}</a></span>
+    <span class="cwe-name">{{.Name}}</span>
+    <span class="badge badge-{{.StatusRaw}}">{{.Status}}</span>
+    <span class="sev sev-{{.Severity}}">{{.Severity}}</span>
+    <span class="owasp">{{.OWASP}}</span>
+  </div>
+  <div class="card-body">
+    <div class="section-label">What is this weakness?</div>
+    <div class="section-text">{{.Description}}</div>
+    <div class="section-label">How is it exploited?</div>
+    <div class="section-text">{{.Exploitation}}</div>
+    {{if .Evidence}}
+    <div class="section-label">Evidence</div>
+    {{range .Evidence}}
+    <details>
+      <summary>{{.Label}}</summary>
+      <div class="evidence-block">
+        {{if .Request}}<div class="evidence-label">Request</div><pre>{{.Request}}</pre>{{end}}
+        {{if .Response}}<div class="evidence-label">Response</div><pre>{{.Response}}</pre>{{end}}
+        {{if .Note}}<div class="note">{{.Note}}</div>{{end}}
+      </div>
+    </details>
+    {{end}}
+    {{end}}
+    {{if .Checklist}}
+    <div class="section-label">Manual Checklist</div>
+    <div class="checklist">{{.Checklist}}</div>
+    {{end}}
+    <div class="section-label" style="margin-top:14px">Remediation</div>
+    <div class="section-text">{{.Remediation}}</div>
+  </div>
+</div>
+{{end}}
+</main>
+<footer>
+  OmniScan · For authorized security testing and education only · Total checks: {{.Summary.Total}}
+</footer>
+</body>
+</html>
